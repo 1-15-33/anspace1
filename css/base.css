@@ -1,0 +1,93 @@
+:root {
+  --bg: #04010c;
+  --bg2: #0b0520;
+  --panel: rgba(18, 10, 38, 0.82);
+  --panel2: rgba(28, 16, 56, 0.72);
+  --neon1: #00f0ff;
+  --neon2: #ff00e5;
+  --neon3: #7b2fff;
+  --neon4: #00ff9d;
+  --text: #ecebff;
+  --muted: #8a86b8;
+  --border: rgba(123, 47, 255, 0.35);
+  --glow1: 0 0 18px rgba(0,240,255,0.35);
+  --glow2: 0 0 22px rgba(255,0,229,0.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+body::before, body::after {
+  content: '';
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: 0.3;
+  z-index: 0;
+  pointer-events: none;
+}
+body::before {
+  width: 520px; height: 520px;
+  background: var(--neon1);
+  top: -160px; left: -120px;
+  animation: float1 14s ease-in-out infinite;
+}
+body::after {
+  width: 620px; height: 620px;
+  background: var(--neon2);
+  bottom: -220px; right: -160px;
+  animation: float2 18s ease-in-out infinite;
+}
+@keyframes float1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(90px,70px)} }
+@keyframes float2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-80px,-60px)} }
+
+@keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-thumb { background: var(--neon3); border-radius: 3px; }
+
+@media (max-width: 640px) {
+  html, body {
+    overflow-y: auto;
+    height: auto;
+  }
+  .app {
+    display: block;
+    height: auto;
+    min-height: 100vh;
+  }
+  .main {
+    overflow: visible;
+    height: auto;
+    padding: 16px 14px 90px;
+  }
+  .nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    flex-direction: row;
+    justify-content: space-around;
+    border-right: none;
+    border-top: 1px solid var(--border);
+    padding: 8px 6px;
+    z-index: 5;
+    background: rgba(8, 4, 20, 0.95);
+  }
+  .nav-logo { display: none; }
+  .nav-item { width: 44px; height: 44px; font-size: 18px; }
+  .sidebar { display: none; }
+}

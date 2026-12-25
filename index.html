@@ -1,0 +1,134 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AnSpace</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#00f0ff">
+  <link rel="icon" href="assets/icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+
+<div class="app">
+  <nav class="nav">
+    <div class="nav-logo">A</div>
+    <div class="nav-item active" data-page="feed" title="Лента">🏠</div>
+    <div class="nav-item" data-page="messenger" title="Мессенджер">💬<span class="badge"></span></div>
+    <div class="nav-item" data-page="apps" title="Мини-приложения">🧩</div>
+    <div class="nav-item" data-page="video" title="Видео">🎬</div>
+    <div class="nav-item" data-page="ai" title="ИИ-помощник">🤖</div>
+    <div class="nav-item" data-page="profile" title="Профиль">👤</div>
+  </nav>
+
+  <main class="main">
+    <div class="topbar">
+      <h1 id="pageTitle">AnSpace</h1>
+      <input class="search" placeholder="Поиск в AnSpace...">
+      <button class="auth-btn" id="authBtn">Войти</button>
+    </div>
+
+    <section class="page active" id="page-feed">
+      <div class="composer">
+        <textarea id="postInput" placeholder="Что нового в AnSpace?" maxlength="500"></textarea>
+        <div class="composer-footer">
+          <span class="counter" id="counter">0 / 500</span>
+          <button class="post-btn" id="postBtn" disabled>Опубликовать</button>
+        </div>
+      </div>
+      <div class="feed" id="feed">
+        <div class="empty">Пока нет постов. Будь первым! ✨</div>
+      </div>
+    </section>
+
+    <section class="page" id="page-messenger">
+      <div class="messenger-layout">
+        <div class="chat-list" id="chatList"></div>
+        <div class="chat-window">
+          <div class="chat-header" id="chatHeader">Выбери чат</div>
+          <div class="chat-body" id="chatBody"></div>
+          <div class="chat-input">
+            <input id="chatInput" placeholder="Написать сообщение...">
+            <button id="chatSend">➤</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-apps">
+      <div class="apps-grid" id="appsGrid"></div>
+    </section>
+
+    <section class="page" id="page-video">
+      <div class="video-grid" id="videoGrid"></div>
+    </section>
+
+    <section class="page" id="page-ai">
+      <div class="ai-layout">
+        <div class="ai-header">
+          <div class="ai-avatar" id="aiAvatar">
+            <img src="assets/icons/avatar-ai.svg" alt="Ани" style="width:100%;height:100%;border-radius:50%;object-fit:cover">
+          </div>
+          <div>
+            <div class="ai-name">Ани</div>
+            <div class="ai-status">● обучается</div>
+          </div>
+        </div>
+        <div class="ai-body" id="aiBody">
+          <div class="ai-msg bot">Привет! Я Ани, твой ИИ-помощник в AnSpace. Пока я обучаюсь — задай вопрос! ✨</div>
+        </div>
+        <div class="ai-input">
+          <input id="aiInput" placeholder="Спроси Ани...">
+          <button id="aiSend">➤</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="page-profile">
+      <div class="profile-embed">
+        <iframe src="profile.html" style="width:100%;height:calc(100vh - 140px);border:none;border-radius:16px" title="Профиль"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <aside class="sidebar">
+    <h3>Тренды</h3>
+    <div class="trend-item"><div class="tag">#AnSpace</div><div class="count">0 постов</div></div>
+    <div class="trend-item"><div class="tag">#Неон</div><div class="count">0 постов</div></div>
+    <div class="trend-item"><div class="tag">#Аниме</div><div class="count">0 постов</div></div>
+    <div class="trend-item"><div class="tag">#МиниПриложения</div><div class="count">0 постов</div></div>
+    <div class="trend-item"><div class="tag">#Видео</div><div class="count">0 постов</div></div>
+
+    <h3 style="margin-top:18px">Документы</h3>
+    <a class="trend-item" href="premium.html" style="display:block;text-decoration:none;color:inherit">
+      <div class="tag">Премиум</div><div class="count">Тарифы</div>
+    </a>
+    <a class="trend-item" href="terms.html" style="display:block;text-decoration:none;color:inherit">
+      <div class="tag">Соглашение</div><div class="count">Правила</div>
+    </a>
+    <a class="trend-item" href="privacy.html" style="display:block;text-decoration:none;color:inherit">
+      <div class="tag">Политика</div><div class="count">Конфиденциальность</div>
+    </a>
+  </aside>
+</div>
+
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h2>Вход в AnSpace</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Пароль">
+    <button class="submit-btn" id="submitAuth">Войти</button>
+    <span class="close" id="closeModal">Позже</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

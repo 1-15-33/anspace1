@@ -1,0 +1,93 @@
+﻿<!-- icon-512.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGrad512" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#0a1a1f"/>
+      <stop offset="70%" stop-color="#060d12"/>
+      <stop offset="100%" stop-color="#020408"/>
+    </radialGradient>
+
+    <linearGradient id="ringGrad512" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2de8d4"/>
+      <stop offset="35%" stop-color="#4ae8e0"/>
+      <stop offset="65%" stop-color="#7b5cff"/>
+      <stop offset="100%" stop-color="#c04cff"/>
+    </linearGradient>
+
+    <linearGradient id="ringGlow512" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1b6b7a"/>
+      <stop offset="50%" stop-color="#2de8d4"/>
+      <stop offset="100%" stop-color="#8a4fff"/>
+    </linearGradient>
+
+    <linearGradient id="textGrad512" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5af5e8"/>
+      <stop offset="50%" stop-color="#6af7ff"/>
+      <stop offset="100%" stop-color="#4de8e0"/>
+    </linearGradient>
+
+    <linearGradient id="starGrad512" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#6af7ff"/>
+      <stop offset="50%" stop-color="#40c8ff"/>
+      <stop offset="100%" stop-color="#8a5cff"/>
+    </linearGradient>
+
+    <filter id="glow512" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6.5" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+
+    <filter id="softGlow512" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <clipPath id="roundedClip512">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#roundedClip512)">
+    <!-- Фон без чёрного квадрата, только скруглённая подложка -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#bgGrad512)"/>
+
+    <!-- Внешние размытые кольца -->
+    <circle cx="256" cy="256" r="181" fill="none" stroke="url(#ringGlow512)" stroke-width="24" opacity="0.35" filter="url(#softGlow512)"/>
+    <circle cx="256" cy="256" r="171" fill="none" stroke="url(#ringGrad512)" stroke-width="13" opacity="0.55" filter="url(#glow512)"/>
+
+    <!-- Основное энергетическое кольцо -->
+    <path d="M 256 75
+             A 181 181 0 1 1 255.7 75"
+          fill="none" stroke="url(#ringGrad512)" stroke-width="8.5"
+          stroke-linecap="round" filter="url(#glow512)" opacity="0.95"/>
+
+    <!-- Внутренние световые дуги -->
+    <path d="M 155 139 A 139 139 0 0 1 389 144" fill="none" stroke="#5af5e8" stroke-width="4.2" opacity="0.55" filter="url(#glow512)"/>
+    <path d="M 400 368 A 139 139 0 0 1 144 363" fill="none" stroke="#9b5cff" stroke-width="4.8" opacity="0.55" filter="url(#glow512)"/>
+    <path d="M 117 304 A 155 155 0 0 0 187 416" fill="none" stroke="#2de8d4" stroke-width="3.2" opacity="0.4"/>
+    <path d="M 395 197 A 155 155 0 0 1 331 107" fill="none" stroke="#b26bff" stroke-width="3.2" opacity="0.4"/>
+
+    <!-- Звезда -->
+    <g filter="url(#softGlow512)">
+      <path d="M 341 133
+               C 344 152, 349 160, 368 165
+               C 349 171, 344 179, 341 198
+               C 338 179, 333 171, 315 165
+               C 333 160, 338 152, 341 133 Z"
+            fill="url(#starGrad512)"/>
+    </g>
+
+    <!-- Текст ANSPACE -->
+    <text x="256" y="283"
+          text-anchor="middle"
+          font-family="'Segoe UI', 'Arial Black', 'Helvetica Neue', sans-serif"
+          font-size="72"
+          font-weight="800"
+          letter-spacing="4.8"
+          fill="url(#textGrad512)"
+          filter="url(#softGlow512)">ANSPACE</text>
+  </g>
+</svg>

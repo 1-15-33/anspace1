@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; overflow:hidden; background:#05051a; font-family:sans-serif; color:#fff; user-select:none; }
+.screen { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center;
+            justify-content:flex-start; background:rgba(5,5,26,0.92); z-index:10; padding:20px 16px;
+            overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; }
+  h1 { font-size:clamp(28px, 7vw, 42px); margin:0 0 6px; text-shadow:0 0 20px #0af; text-align:center; }
+  .sub { color:#8ad; margin-bottom:22px; font-size:clamp(14px, 3.5vw, 18px); text-align:center; }
+  .btn { margin:7px; padding:14px 34px; font-size:clamp(18px, 4.5vw, 22px); border:none; border-radius:14px;
+         cursor:pointer; background:linear-gradient(135deg,#0af,#36f); color:#fff; font-weight:bold;
+         box-shadow:0 4px 15px rgba(0,150,255,.4); min-width:min(240px, 85vw); width:100%; max-width:340px; }
+  .btn:active { transform:scale(0.95); }
+  .btn.back { background:linear-gradient(135deg,#666,#444); min-width:min(140px, 60vw); padding:10px 22px; font-size:clamp(16px, 4vw, 18px); }
+  .stat { font-size:clamp(18px, 4.5vw, 22px); color:#ffd34d; margin-bottom:14px; text-align:center; }
+  .upg { display:flex; justify-content:space-between; align-items:center; width:min(440px, 94vw);
+         background:rgba(255,255,255,.07); border-radius:14px; padding:12px 14px; margin:6px 0; }
+  .upg .info b { font-size:clamp(15px, 3.8vw, 18px); }
+  .upg .info small { display:block; color:#9ab; margin-top:2px; font-size:clamp(12px, 3vw, 14px); }
+  .upg .pips { letter-spacing:2px; color:#0f8; font-size:clamp(13px, 3.2vw, 16px); }
+  .buy { padding:10px 16px; border:none; border-radius:12px; font-weight:bold; cursor:pointer;
+         background:#2a5; color:#fff; min-width:80px; font-size:clamp(13px, 3.2vw, 16px); }
+  .buy:disabled { background:#555; color:#999; }
+  .ach { width:min(440px, 94vw); padding:11px 14px; margin:5px 0; border-radius:14px;
+         background:rgba(255,255,255,.06); color:#889; font-size:clamp(13px, 3.2vw, 16px); }
+  .ach.done { color:#ffe37a; background:rgba(255,210,60,.12); }
+  #hud { position:fixed; top:10px; left:12px; font-size:clamp(16px, 4vw, 20px); z-index:5; text-shadow:0 0 6px #0af; pointer-events:none; }
+  #pauseBtn { position:fixed; top:8px; right:10px; z-index:6; width:clamp(46px, 11vw, 56px); height:clamp(46px, 11vw, 56px); border-radius:50%;
+              border:none; font-size:clamp(18px, 4.5vw, 24px); background:rgba(255,255,255,.15); color:#fff; display:none; }
+  #dashBtn { position:fixed; right:20px; bottom:30px; z-index:6; width:clamp(74px, 18vw, 90px); height:clamp(74px, 18vw, 90px); border-radius:50%;
+             border:3px solid #0af; background:rgba(0,170,255,.25); color:#fff; font-size:clamp(26px, 6.5vw, 34px); display:none; }
+  #dashBtn.cd { opacity:.35; border-color:#555; }
+  #joy { position:fixed; left:0; bottom:0; width:55%; height:55%; z-index:4; touch-action:none; display:none; }
+  #joyBase { position:absolute; width:clamp(90px, 22vw, 120px); height:clamp(90px, 22vw, 120px); border-radius:50%; border:2px solid rgba(255,255,255,.3);
+             display:none; pointer-events:none; }
+  #joyKnob { position:absolute; width:clamp(40px, 10vw, 52px); height:clamp(40px, 10vw, 52px); border-radius:50%; background:rgba(0,170,255,.6);
+             display:none; pointer-events:none; }
+  #toast { position:fixed; top:clamp(60px, 15vw, 80px); left:50%; transform:translateX(-50%); z-index:20; padding:12px 22px;
+           border-radius:14px; background:linear-gradient(135deg,#fa0,#f60); font-weight:bold; font-size:clamp(16px, 4vw, 20px);
+           display:none; box-shadow:0 0 20px #fa0; white-space:nowrap; }
+  #overStats { font-size:clamp(18px, 4.5vw, 24px); line-height:1.7; text-align:center; padding:0 12px; }
+
+#shopList, #achList {
+  width: 100%;
+  max-width: 440px;
+  max-height: 55vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 0;
+  margin: 4px 0 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+#shopList::-webkit-scrollbar,
+#achList::-webkit-scrollbar { width: 6px; }
+#shopList::-webkit-scrollbar-thumb,
+#achList::-webkit-scrollbar-thumb { background:#2e3643; border-radius:6px; }
+
+.upg, .ach {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+#pause,
+#gameover {
+  justify-content: center;
+  overflow: hidden;
+}
+#pause .btn,
+#gameover .btn {
+  max-width: 300px;
+}
+</style>
+</head>
+<body>
+
+<div id="menu" class="screen">
+  <h1>🚀 Небесный Проход</h1>
+  <div class="sub">кольца • кристаллы • астероиды</div>
+  <div class="stat" id="menuCoins">💰 0   🏆 Рекорд: 0</div>
+  <button class="btn" onclick="startGame()">▶ Играть</button>
+  <button class="btn" id="speedBtn" onclick="cycleSpeed()">⚡ Скорость: Средняя</button>
+  <button class="btn" onclick="showShop()">🛒 Магазин</button>
+  <button class="btn" onclick="showAch()">🏅 Достижения</button>
+</div>
+
+<div id="shop" class="screen" style="display:none">
+  <h1>🛒 Магазин</h1>
+  <div class="stat" id="shopCoins">💰 0</div>
+  <div id="shopList"></div>
+  <button class="btn back" onclick="showMenu()">← Назад</button>
+</div>
+
+<div id="achv" class="screen" style="display:none">
+  <h1>🏅 Достижения</h1>
+  <div id="achList"></div>
+  <button class="btn back" onclick="showMenu()">← Назад</button>
+</div>
+
+<div id="pause" class="screen" style="display:none">
+  <h1>⏸ Пауза</h1>
+  <button class="btn" onclick="resumeGame()">▶ Продолжить</button>
+  <button class="btn back" onclick="quitToMenu()">🏠 В меню</button>
+</div>
+
+<div id="gameover" class="screen" style="display:none">
+  <h1>💥 Падение!</h1>
+  <div id="overStats"></div>
+  <button class="btn" onclick="startGame()">🔁 Ещё раз</button>
+  <button class="btn back" onclick="quitToMenu()">🏠 В меню</button>
+</div>
+
+<div id="hud"></div>
+<button id="pauseBtn" onclick="pauseGame()">⏸</button>
+<button id="dashBtn" onclick="doDash()">⚡</button>
+<div id="joy"><div id="joyBase"></div><div id="joyKnob"></div></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const SAVE_KEY = 'skygame_backup';
+let db;
+function openDB(){ return new Promise(res=>{
+  const r = indexedDB.open('skygame',1);
+  r.onupgradeneeded = e => e.target.result.createObjectStore('kv');
+  r.onsuccess = e => { db = e.target.result; res(); };
+  r.onerror = () => res();
+});}
+function saveGame(){
+  localStorage.setItem(SAVE_KEY, JSON.stringify(S));
+  if(!db) return;
+  const tx = db.transaction('kv','readwrite');
+  tx.objectStore('kv').put(S,'save');
+}
+function loadGame(){
+  return new Promise(res=>{
+    let fromLS = null;
+    try { fromLS = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
+    if(!db) return res(fromLS || null);
+    const rq = db.transaction('kv').objectStore('kv').get('save');
+    rq.onsuccess = () => res(rq.result || fromLS || null);
+    rq.onerror   = () => res(fromLS || null);
+  });
+}
+
+let S = { coins:0, best:0, runs:0, speedMode:'normal', up:{man:0,mag:0,sh:0,dash:0,mult:0}, ach:{} };
+
+const SPEED_MODES = {
+  slow:   { label:'Медленная', mult:0.7 },
+  normal: { label:'Средняя',   mult:1.0 },
+  fast:   { label:'Быстрая',   mult:1.4 }
+};
+function cycleSpeed(){
+  const order = ['slow','normal','fast'];
+  const i = order.indexOf(S.speedMode);
+  S.speedMode = order[(i+1) % order.length];
+  saveGame();
+  updateSpeedBtn();
+}
+function updateSpeedBtn(){
+  const b = document.getElementById('speedBtn');
+  if(!b) return;
+  b.textContent = '⚡ Скорость: ' + (SPEED_MODES[S.speedMode] || SPEED_MODES.normal).label;
+}
+
+const UPGRADES = [
+  { id:'man',  icon:'🕹️', name:'Манёвренность', desc:'Скорость поворота корабля',     max:5, cost:[50,120,250,500,900] },
+  { id:'mag',  icon:'🧲', name:'Магнит',        desc:'Кристаллы летят к тебе',        max:5, cost:[60,150,300,600,1000] },
+  { id:'sh',   icon:'🛡️', name:'Щит',           desc:'Заряды: спасает от астероидов', max:3, cost:[150,400,900] },
+  { id:'dash', icon:'⚡', name:'Реактор',       desc:'Рывок чаще и длиннее (Пробел/⚡)', max:3, cost:[100,300,700] },
+  { id:'mult', icon:'✨', name:'Множитель',     desc:'+25% очков за всё',             max:5, cost:[80,200,450,800,1400] },
+];
+const eff = () => ({
+  turn:  0.22 + S.up.man*0.07,
+  magnet: S.up.mag ? 1 + S.up.mag*1.6 : 0,
+  shield: S.up.sh,
+  dashCD: Math.max(2, 6 - S.up.dash*1.3),
+  dashTime: 0.7 + S.up.dash*0.25,
+  mult: 1 + S.up.mult*0.25,
+});
+
+const ACH = [
+  { id:'first',  name:'Первый полёт',   desc:'Сыграй один раз',          check:()=>S.runs>=1 },
+  { id:'rings10',name:'Кольцелов',      desc:'Пролети 10 колец за забег',check:()=>run.rings>=10 },
+  { id:'gems25', name:'Собиратель',     desc:'25 кристаллов за забег',   check:()=>run.gems>=25 },
+  { id:'score1k',name:'Тысячник',       desc:'Набери 1000 очков',        check:()=>run.score>=1000 },
+  { id:'score5k',name:'Пятитысячник',   desc:'Набери 5000 очков',        check:()=>run.score>=5000 },
+  { id:'lvl5',   name:'Ветеран',        desc:'Достигни 5 уровня',        check:()=>run.level>=5 },
+  { id:'lvl10',  name:'Ас',             desc:'Достигни 10 уровня',       check:()=>run.level>=10 },
+  { id:'rich',   name:'Богач',          desc:'Накопи 500 монет',         check:()=>S.coins>=500 },
+  { id:'buyer',  name:'Прокачка',       desc:'Купи улучшение',           check:()=>Object.values(S.up).some(v=>v>0) },
+];
+function checkAch(){
+  for(const a of ACH){
+    if(!S.ach[a.id] && a.check()){
+      S.ach[a.id] = Date.now();
+      toast(`🏅 Достижение: ${a.name}!`);
+      S.coins += 30;
+      saveGame();
+    }
+  }
+}
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a0a2a, 20, 130);
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.1, 500);
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0x4455aa, 1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.position.set(5, 20, 10); scene.add(sun);
+
+const starGeo = new THREE.BufferGeometry();
+const sp = [];
+for(let i=0;i<1500;i++) sp.push((Math.random()-0.5)*300,(Math.random()-0.5)*300,-Math.random()*200);
+starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp,3));
+scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({color:0xffffff,size:0.4})));
+
+const ship = new THREE.Group();
+const body = new THREE.Mesh(new THREE.ConeGeometry(0.6,2.2,8),
+  new THREE.MeshStandardMaterial({color:0x33ccff,emissive:0x1133aa}));
+body.rotation.x = Math.PI/2; ship.add(body);
+const wing = new THREE.Mesh(new THREE.BoxGeometry(2.6,0.08,0.8),
+  new THREE.MeshStandardMaterial({color:0x2288dd}));
+wing.position.z = 0.5; ship.add(wing);
+const shieldMesh = new THREE.Mesh(new THREE.SphereGeometry(1.6,16,16),
+  new THREE.MeshBasicMaterial({color:0x33ffee,transparent:true,opacity:0.25}));
+shieldMesh.visible = false; ship.add(shieldMesh);
+scene.add(ship);
+
+const rings=[],gems=[],rocks=[];
+function addRing(z){
+  const r = new THREE.Mesh(new THREE.TorusGeometry(3,0.25,12,40),
+    new THREE.MeshStandardMaterial({color:0x00ffcc,emissive:0x00aa88}));
+  r.position.set((Math.random()-0.5)*14,(Math.random()-0.5)*8,z);
+  rings.push(r); scene.add(r);
+}
+function addGem(z){
+  const g = new THREE.Mesh(new THREE.OctahedronGeometry(0.7),
+    new THREE.MeshStandardMaterial({color:0xffdd44,emissive:0xaa8800}));
+  g.position.set((Math.random()-0.5)*16,(Math.random()-0.5)*9,z);
+  gems.push(g); scene.add(g);
+}
+function addRock(z){
+  const k = new THREE.Mesh(new THREE.IcosahedronGeometry(1+Math.random(),0),
+    new THREE.MeshStandardMaterial({color:0xff3344,emissive:0x550011}));
+  k.position.set((Math.random()-0.5)*16,(Math.random()-0.5)*9,z);
+  k.userData.spin = Math.random()*0.05+0.02;
+  rocks.push(k); scene.add(k);
+}
+function resetWorld(){
+  for(const o of [...rings,...gems,...rocks]) scene.remove(o);
+  rings.length=gems.length=rocks.length=0;
+  let z=-30;
+  for(let i=0;i<12;i++){ addRing(z); addGem(z-8); if(i%2) addRock(z-15); z-=22; }
+  return z;
+}
+let spawnZ = resetWorld();
+
+let AC;
+function beep(f=600,d=0.08,type='sine',v=0.15){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=f; g.gain.value=v;
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+d);
+  }catch(e){}
+}
+
+const keys = {};
+addEventListener('keydown', e=>{ keys[e.key.toLowerCase()]=true; if(e.key===' ') doDash(); });
+addEventListener('keyup',   e=> keys[e.key.toLowerCase()]=false);
+
+const joy = document.getElementById('joy');
+const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
+let joyVec = {x:0,y:0}, joyId = null, joyCX = 0, joyCY = 0;
+joy.addEventListener('touchstart', e=>{
+  const t = e.changedTouches[0]; joyId = t.identifier;
+  joyCX = t.clientX; joyCY = t.clientY;
+  joyBase.style.display = joyKnob.style.display = 'block';
+  joyBase.style.left = (joyCX-55)+'px'; joyBase.style.top = (joyCY-55)+'px';
+  joyKnob.style.left = (joyCX-24)+'px'; joyKnob.style.top = (joyCY-24)+'px';
+  e.preventDefault();
+},{passive:false});
+joy.addEventListener('touchmove', e=>{
+  for(const t of e.changedTouches){
+    if(t.identifier!==joyId) continue;
+    let dx = t.clientX-joyCX, dy = t.clientY-joyCY;
+    const len = Math.hypot(dx,dy), max = 55;
+    if(len>max){ dx=dx/len*max; dy=dy/len*max; }
+    joyVec = {x:dx/max, y:dy/max};
+    joyKnob.style.left = (joyCX+dx-24)+'px'; joyKnob.style.top = (joyCY+dy-24)+'px';
+  }
+  e.preventDefault();
+},{passive:false});
+joy.addEventListener('touchend', e=>{
+  for(const t of e.changedTouches) if(t.identifier===joyId){
+    joyId=null; joyVec={x:0,y:0};
+    joyBase.style.display=joyKnob.style.display='none';
+  }
+});
+
+let mode='menu';
+let run = {};
+function newRun(){
+  run = { score:0, coins:0, rings:0, gems:0, level:1, speed:0.5,
+          shield: eff().shield, dashReady:0, dashT:0 };
+}
+function startGame(){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById('pauseBtn').style.display='block';
+  document.getElementById('dashBtn').style.display='block';
+  document.getElementById('joy').style.display='block';
+  newRun(); spawnZ = resetWorld();
+  ship.position.set(0,0,0); ship.visible = true;
+  mode='play'; S.runs++; saveGame();
+  beep(500,0.1,'triangle');
+  playMusic();
+}
+function pauseGame(){ if(mode!=='play')return; mode='pause';
+  document.getElementById('pause').style.display='flex'; pauseMusic(); }
+function resumeGame(){ mode='play';
+  document.getElementById('pause').style.display='none'; playMusic(); }
+function quitToMenu(){
+  checkAch(); saveGame(); mode='menu';
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById('pauseBtn').style.display='none';
+  document.getElementById('dashBtn').style.display='none';
+  document.getElementById('joy').style.display='none';
+  ship.visible=false;
+  showMenu(); stopMusic();
+}
+function gameOver(){
+  mode='over'; checkAch();
+  const isBest = run.score > S.best;
+  if(isBest) S.best = run.score;
+  S.coins += run.coins; saveGame();
+  beep(150,0.5,'sawtooth',0.2);
+  document.getElementById('overStats').innerHTML =
+    `⭐ Очки: <b>${Math.floor(run.score)}</b> ${isBest?'🏆 НОВЫЙ РЕКОРД!':''}<br>`+
+    `💰 Монет заработано: <b>${run.coins}</b><br>💠 Кристаллов: ${run.gems}   🟢 Колец: ${run.rings}`;
+  document.getElementById('gameover').style.display='flex';
+  stopMusic();
+}
+function doDash(){
+  if(mode!=='play' || run.dashReady>0 || run.dashT>0) return;
+  run.dashT = eff().dashTime; run.dashReady = eff().dashCD;
+  beep(900,0.15,'square');
+}
+
+function tick(){
+  requestAnimationFrame(tick);
+  if(mode!=='play'){ renderer.render(scene,camera); return; }
+
+  const e = eff();
+  let mx = joyVec.x, my = joyVec.y;
+  if(keys['arrowleft']||keys['a']) mx -= 1;
+  if(keys['arrowright']||keys['d']) mx += 1;
+  if(keys['arrowup']||keys['w']) my -= 1;
+  if(keys['arrowdown']||keys['s']) my += 1;
+  const dashBoost = run.dashT>0 ? 3 : 1;
+  ship.position.x += mx * e.turn * dashBoost;
+  ship.position.y -= my * e.turn * dashBoost;
+  ship.position.x = Math.max(-9, Math.min(9, ship.position.x));
+  ship.position.y = Math.max(-6, Math.min(6, ship.position.y));
+  ship.rotation.z = -ship.position.x * 0.03;
+  shieldMesh.visible = run.shield > 0;
+  if(shieldMesh.visible) shieldMesh.material.opacity = 0.15 + 0.1*Math.sin(Date.now()/150);
+
+  if(run.dashReady>0) run.dashReady -= 1/60;
+  if(run.dashT>0) run.dashT -= 1/60;
+
+  const speedMult = (SPEED_MODES[S.speedMode] || SPEED_MODES.normal).mult;
+  run.speed = (0.5 + run.level*0.12) * dashBoost * speedMult;
+  run.score += 0.1 * e.mult * dashBoost * speedMult;
+
+  for(const o of [...rings,...gems,...rocks]){
+    o.position.z += run.speed;
+    if(o.position.z > 10){
+      o.position.z = spawnZ; spawnZ -= 0;
+      o.position.x = (Math.random()-0.5)*16;
+      o.position.y = (Math.random()-0.5)*9;
+      if(o.material.emissive) o.material.emissive.setHex(
+        rings.includes(o)?0x00aa88 : gems.includes(o)?0xaa8800 : 0x550011);
+    }
+  }
+  rocks.forEach(r=>{ r.rotation.x+=r.userData.spin; r.rotation.y+=r.userData.spin; });
+  gems.forEach(g=>g.rotation.y+=0.05);
+
+  if(e.magnet) for(const g of gems){
+    const d = g.position.distanceTo(ship.position);
+    if(d < e.magnet) g.position.lerp(ship.position, 0.15);
+  }
+
+  const hit = (o,rad)=> o.position.distanceTo(ship.position)<rad;
+
+  for(const r of rings){
+    if(hit(r,2.6) && Math.abs(r.position.z)<1.5 && r.material.emissive.getHex()!==0xffaa00){
+      r.material.emissive.setHex(0xffaa00);
+      run.score += 10*e.mult; run.coins += 2; run.rings++;
+      beep(700,0.07,'triangle');
+    }
+  }
+  for(const g of gems){
+    if(hit(g,1.4)){
+      g.position.z = spawnZ; g.position.x=(Math.random()-0.5)*16; g.position.y=(Math.random()-0.5)*9;
+      run.score += 25*e.mult; run.coins += 1; run.gems++;
+      beep(1000,0.06,'sine');
+    }
+  }
+  for(const k of rocks){
+    if(hit(k,1.7) && run.dashT<=0){
+      if(run.shield>0){
+        run.shield--; k.position.z = spawnZ; k.position.x=(Math.random()-0.5)*16; k.position.y=(Math.random()-0.5)*9;
+        toast('🛡️ Щит спас!');
+        beep(300,0.2,'square');
+      } else { gameOver(); return; }
+    }
+  }
+
+  run.level = 1 + Math.floor(run.score/300);
+  checkAch();
+
+  document.getElementById('hud').innerHTML =
+    `⭐ ${Math.floor(run.score)}   💰 ${run.coins}   💠 Ур.${run.level}` +
+    (run.shield?`   🛡️×${run.shield}`:'') +
+    (run.dashT>0?'   ⚡РЫВОК!':'');
+
+  const db_ = document.getElementById('dashBtn');
+  db_.classList.toggle('cd', run.dashReady>0);
+
+  camera.position.set(ship.position.x*0.6, ship.position.y*0.6+2, ship.position.z+7);
+  camera.lookAt(ship.position.x, ship.position.y, ship.position.z-10);
+  renderer.render(scene,camera);
+}
+
+function showMenu(){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById('menu').style.display='flex';
+  document.getElementById('menuCoins').innerHTML = `💰 ${S.coins}   🏆 Рекорд: ${S.best}`;
+  updateSpeedBtn();
+}
+function showShop(){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById('shop').style.display='flex';
+  document.getElementById('shopCoins').textContent = `💰 ${S.coins}`;
+  const list = document.getElementById('shopList'); list.innerHTML='';
+  for(const u of UPGRADES){
+    const lv = S.up[u.id];
+    const maxed = lv >= u.max;
+    const price = maxed ? null : u.cost[lv];
+    const row = document.createElement('div'); row.className='upg';
+    row.innerHTML = `
+      <div class="info"><b>${u.icon} ${u.name}</b><small>${u.desc}</small>
+        <div class="pips">${'●'.repeat(lv)}${'○'.repeat(u.max-lv)}</div></div>
+      <button class="buy" ${maxed||S.coins<price?'disabled':''}>
+        ${maxed?'МАКС':price+' 💰'}</button>`;
+    row.querySelector('.buy').onclick = ()=>{
+      if(maxed || S.coins<price) return;
+      S.coins -= price; S.up[u.id]++; saveGame();
+      beep(800,0.1,'triangle'); showShop();
+    };
+    list.appendChild(row);
+  }
+}
+function showAch(){
+  document.querySelectorAll('.screen').forEach(s=>s.style.display='none');
+  document.getElementById('achv').style.display='flex';
+  const list = document.getElementById('achList'); list.innerHTML='';
+  for(const a of ACH){
+    const d = document.createElement('div');
+    d.className = 'ach' + (S.ach[a.id]?' done':'');
+    d.innerHTML = `${S.ach[a.id]?'🏆':'🔒'} <b>${a.name}</b> — ${a.desc}`;
+    list.appendChild(d);
+  }
+}
+function toast(text){
+  const t = document.getElementById('toast');
+  t.textContent = text; t.style.display='block';
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.display='none', 2000);
+}
+
+let musicOn = false;
+function playMusic(){
+  const a = document.getElementById('bgm');
+  if(!a) return;
+  a.volume = 0.4;
+  a.play().catch(()=>{});
+  musicOn = true;
+  const b = document.getElementById('musicBtn');
+  if(b) b.textContent = '🔇';
+}
+function stopMusic(){
+  const a = document.getElementById('bgm');
+  if(!a) return;
+  a.pause();
+  a.currentTime = 0;
+  musicOn = false;
+  const b = document.getElementById('musicBtn');
+  if(b) b.textContent = '🎵';
+}
+function toggleMusic(){
+  const a = document.getElementById('bgm');
+  if(!a) return;
+  if(musicOn){ a.pause(); musicOn = false; document.getElementById('musicBtn').textContent='🎵'; }
+  else { a.volume = 0.4; a.play().catch(()=>{}); musicOn = true; document.getElementById('musicBtn').textContent='🔇'; }
+}
+
+addEventListener('resize', ()=>{
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+openDB().then(async ()=>{
+  const saved = await loadGame();
+  if(saved) S = Object.assign(S, saved);
+  if(!S.speedMode) S.speedMode='normal';
+  ship.visible = false;
+  showMenu();
+  tick();
+});
+</script>
+<audio id="bgm" src="music.mp3" loop></audio>
+<button id="musicBtn" onclick="toggleMusic()" style="position:fixed; left:12px; bottom:12px; z-index:20; width:48px; height:48px; border-radius:50%; border:0; background:rgba(255,255,255,.15); color:#fff; font-size:22px;">🎵</button>
+</body>
+</html>

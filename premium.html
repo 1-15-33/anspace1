@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Премиум — AnSpace</title>
+  <link rel="icon" href="assets/icons/icon-192.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <style>
+    .legal-page {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 30px 20px 80px;
+      position: relative;
+      z-index: 1;
+    }
+    .legal-page h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--neon1), var(--neon2));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .legal-page .sub {
+      color: var(--muted);
+      margin-bottom: 28px;
+      font-size: 14px;
+    }
+    .plans {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .plan {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      transition: 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+    .plan:hover {
+      border-color: var(--neon1);
+      box-shadow: var(--glow1);
+      transform: translateY(-3px);
+    }
+    .plan.featured {
+      border-color: var(--neon2);
+      box-shadow: var(--glow2);
+    }
+    .plan .badge {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255,0,229,0.18);
+      color: var(--neon2);
+      margin-bottom: 10px;
+      align-self: flex-start;
+    }
+    .plan h2 {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .plan .price {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 10px 0;
+      color: var(--neon1);
+    }
+    .plan .price small {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 400;
+    }
+    .plan ul {
+      list-style: none;
+      margin: 14px 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .plan li {
+      font-size: 13px;
+      color: var(--text);
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .plan li::before {
+      content: '✦';
+      color: var(--neon2);
+      flex-shrink: 0;
+    }
+    .plan li.exclusive::before {
+      content: '★';
+      color: var(--neon1);
+    }
+    .plan button {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--neon1), var(--neon2));
+      color: #04010c;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+    .plan button:hover {
+      box-shadow: var(--glow2);
+    }
+    .plan.featured button {
+      background: linear-gradient(90deg, var(--neon2), var(--neon3));
+      color: #fff;
+    }
+    .back {
+      display: inline-block;
+      margin-top: 24px;
+      color: var(--neon1);
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .back:hover { text-decoration: underline; }
+    .note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .note strong { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="legal-page">
+  <h1>Премиум AnSpace</h1>
+  <p class="sub">Базовые функции соцсети — бесплатны и не режутся. Премиум открывает эксклюзив: лучшие ИИ-модели, токены, генерацию видео и приоритет.</p>
+
+  <div class="plans">
+    <!-- Pro -->
+    <div class="plan">
+      <span class="badge">Pro</span>
+      <h2>Pro</h2>
+      <div class="price">670 ₽ <small>/ мес</small></div>
+      <ul>
+        <li>Всё из бесплатного тарифа</li>
+        <li>Без рекламы</li>
+        <li>Приоритетная поддержка</li>
+        <li>Расширенный ИИ-помощник (базовая модель)</li>
+        <li class="exclusive">+50 000 токенов в месяц</li>
+        <li class="exclusive">Генерация изображений — 20 в месяц</li>
+      </ul>
+      <button data-plan="Pro">Оформить Pro</button>
+    </div>
+
+    <!-- Pro+ -->
+    <div class="plan">
+      <span class="badge">Pro+</span>
+      <h2>Pro+</h2>
+      <div class="price">1500 ₽ <small>/ мес</small></div>
+      <ul>
+        <li>Всё из Pro</li>
+        <li>Доступ к улучшенным ИИ-моделям</li>
+        <li>Приоритет в очереди генерации</li>
+        <li class="exclusive">+200 000 токенов в месяц</li>
+        <li class="exclusive">Генерация изображений — 100 в месяц</li>
+        <li class="exclusive">Генерация видео — 5 роликов в месяц</li>
+      </ul>
+      <button data-plan="Pro+">Оформить Pro+</button>
+    </div>
+
+    <!-- Pro Premium -->
+    <div class="plan featured">
+      <span class="badge">Лучший</span>
+      <h2>Pro Premium</h2>
+      <div class="price">2650 ₽ <small>/ мес</small></div>
+      <ul>
+        <li>Всё из Pro+</li>
+        <li>Доступ к лучшим ИИ-моделям (максимум)</li>
+        <li>Максимальный приоритет генерации</li>
+        <li>Ранний доступ к новым функциям</li>
+        <li>Эксклюзивная тема профиля</li>
+        <li class="exclusive">+1 000 000 токенов в месяц</li>
+        <li class="exclusive">Генерация изображений — без лимита</li>
+        <li class="exclusive">Генерация видео — 30 роликов в месяц</li>
+      </ul>
+      <button data-plan="Pro Premium">Оформить Pro Premium</button>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Важно:</strong> лента, мессенджер, посты, видео, мини-приложения и базовый ИИ-помощник доступны всем бесплатно и не ограничиваются тарифом. Премиум даёт только эксклюзив: лучшие модели, токены, генерацию и приоритет. Оплата и активация появятся позже — сейчас это страница-превью.
+  </p>
+
+  <a class="back" href="index.html">← Вернуться в AnSpace</a>
+</div>
+
+<script type="module">
+  import { initPremium } from './js/premium.js';
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  document.body.appendChild(toast);
+
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  initPremium({ showToast });
+</script>
+</body>
+</html>
