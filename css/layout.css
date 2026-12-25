@@ -1,4 +1,4 @@
-.app {
+ .app {
   position: relative;
   z-index: 1;
   display: grid;
@@ -34,8 +34,9 @@
   .app { grid-template-columns: 64px 1fr; }
   .sidebar { display: none; }
 }
+
 @media (max-width: 640px) {
   .app { grid-template-columns: 1fr; }
-  .nav { display: none; }
-  .main { padding: 16px; }
+  .nav { display: flex; }
+  .main { padding: 14px 12px 90px; }
 }
