@@ -1,6 +1,6 @@
 export const state = {
-  user: null,
-  plan: 'free', // 'free' | 'pro' | 'pro+' | 'pro premium'
+  user: JSON.parse(localStorage.getItem('anspace_user') || 'null'),
+  plan: localStorage.getItem('anspace_plan') || 'free',
   blacklist: JSON.parse(localStorage.getItem('anspace_blacklist') || '[]'),
   posts: JSON.parse(localStorage.getItem('anspace_posts') || '[]'),
   chats: [
