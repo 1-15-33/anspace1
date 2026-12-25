@@ -58,6 +58,7 @@ body::after {
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-thumb { background: var(--neon3); border-radius: 3px; }
 
+/* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
 @media (max-width: 640px) {
   html, body {
     overflow-y: auto;
@@ -67,11 +68,12 @@ body::after {
     display: block;
     height: auto;
     min-height: 100vh;
+    padding-bottom: 72px;
   }
   .main {
     overflow: visible;
     height: auto;
-    padding: 16px 14px 90px;
+    padding: 14px 12px 90px;
   }
   .nav {
     position: fixed;
@@ -81,13 +83,30 @@ body::after {
     top: auto;
     flex-direction: row;
     justify-content: space-around;
+    align-items: center;
     border-right: none;
     border-top: 1px solid var(--border);
-    padding: 8px 6px;
-    z-index: 5;
-    background: rgba(8, 4, 20, 0.95);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    z-index: 50;
+    background: rgba(8, 4, 20, 0.96);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 -4px 24px rgba(0,240,255,0.12);
   }
   .nav-logo { display: none; }
-  .nav-item { width: 44px; height: 44px; font-size: 18px; }
+  .nav-item {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .nav-item .badge {
+    top: 4px;
+    right: 4px;
+    width: 7px;
+    height: 7px;
+  }
   .sidebar { display: none; }
 }
