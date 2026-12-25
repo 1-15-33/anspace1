@@ -8,7 +8,7 @@ import { initAI } from './ai.js';
 import { initPWA } from './pwa.js';
 import { connectWS, sendWS, onWS } from './ws.js';
 
-const WS_URL = 'ws://localhost:8080';
+const WS_URL = 'wss://anspaceserver.layero.app';
 
 function $(id) { return document.getElementById(id); }
 
